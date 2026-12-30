@@ -9,55 +9,91 @@ document.addEventListener('DOMContentLoaded', () => {
        0. ORBIS PRIVACY-FIRST ANALYTICS ENGINE (Zero Cookie • Zero IP • GDPR-Free)
        ========================================================================== */
     const ORBIS_ANALYTICS = (() => {
-        const ENDPOINT = 'https://smith-anchor-untoasted.ngrok-free.dev/api/v1/analytics/hit';
+        const ENDPOINT = 'https://api.siteconsoleorbis.com/api/v1/analytics/hit';
         const SITE_ID = document.body.getAttribute('data-orbis-site') || 'ristorante-orbis';
         const DWELL_MS = 2000; // Soglia minima di permanenza visiva (2 secondi)
         const trackedSessionKeys = new Set();
 
+        function hasSessionFlag(key) {
+            if (trackedSessionKeys.has(key)) return true;
+            try {
+                if (window.sessionStorage && sessionStorage.getItem(key) === '1') {
+                    trackedSessionKeys.add(key);
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        function setSessionFlag(key) {
+            trackedSessionKeys.add(key);
+            try {
+                if (window.sessionStorage) sessionStorage.setItem(key, '1');
+            } catch (_) {}
+        }
+
         function sendPulse(eventType, targetId, label = '') {
             if (!SITE_ID || !targetId) return;
-            const params = new URLSearchParams({
+            const payload = JSON.stringify({
                 site_id: SITE_ID,
                 event_type: eventType,
-                target_id: targetId
+                target_id: targetId,
+                label: label || ''
             });
-            if (label) params.set('label', label);
 
-            const url = `${ENDPOINT}?${params.toString()}`;
             try {
-                fetch(url, {
+                fetch(ENDPOINT, {
                     method: 'POST',
+                    mode: 'cors',
                     keepalive: true,
-                    headers: { 'ngrok-skip-browser-warning': 'true' }
-                }).catch(() => {});
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: payload
+                }).catch(() => {
+                    if (navigator.sendBeacon) {
+                        try {
+                            navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+                        } catch (_) {}
+                    }
+                });
             } catch (_) {
-                if (navigator.sendBeacon) navigator.sendBeacon(url);
+                if (navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+                    } catch (_) {}
+                }
             }
         }
 
-        function trackPageView(pageName) {
-            const cleanPage = (pageName || window.location.pathname.split('/').pop() || 'index.html').trim();
+        function trackPageView() {
+            const lastSeg = (window.location.pathname.split('/').pop() || '').trim();
+            const cleanPage = lastSeg.toLowerCase().endsWith('.html') ? lastSeg : 'index.html';
             const dedupKey = `orbis_pv_${SITE_ID}_${cleanPage}`;
-            if (sessionStorage.getItem(dedupKey)) return;
-            sessionStorage.setItem(dedupKey, '1');
+            if (hasSessionFlag(dedupKey)) return;
+            setSessionFlag(dedupKey);
             sendPulse('page_view', cleanPage);
         }
 
         function observeScrollSections() {
-            const sections = document.querySelectorAll('section[id], [data-orbis-section]');
+            const explicitSections = Array.from(document.querySelectorAll('[data-orbis-section]'));
+            const fallbackSections = Array.from(document.querySelectorAll('section[id]')).filter(
+                sec => !sec.hasAttribute('data-orbis-section') && !sec.querySelector('[data-orbis-section]')
+            );
+            const sections = [...explicitSections, ...fallbackSections];
             if (!sections.length || !('IntersectionObserver' in window)) return;
 
             const activeTimers = new Map();
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    const secId = entry.target.getAttribute('data-orbis-section') || entry.target.id;
+                    const secId = (entry.target.getAttribute('data-orbis-section') || entry.target.id || '').trim();
                     if (!secId) return;
+                    const secKey = `orbis_sec_${SITE_ID}_${secId}`;
 
                     if (entry.isIntersecting) {
-                        if (trackedSessionKeys.has(`sec_${secId}`) || activeTimers.has(secId)) return;
+                        if (hasSessionFlag(secKey) || activeTimers.has(secId)) return;
                         const timerId = setTimeout(() => {
-                            trackedSessionKeys.add(`sec_${secId}`);
                             activeTimers.delete(secId);
+                            if (hasSessionFlag(secKey)) return;
+                            setSessionFlag(secKey);
                             sendPulse('section_view', secId);
                         }, DWELL_MS);
                         activeTimers.set(secId, timerId);
@@ -73,17 +109,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function bindClickTracking() {
             document.addEventListener('click', (e) => {
-                const virtualPageEl = e.target.closest('[data-orbis-page]');
-                if (virtualPageEl) {
-                    trackPageView(virtualPageEl.getAttribute('data-orbis-page'));
-                }
-
                 const trackEl = e.target.closest('[data-orbis-track]');
-                if (trackEl) {
-                    const trackId = trackEl.getAttribute('data-orbis-track');
-                    const trackLabel = trackEl.getAttribute('data-orbis-label') || trackEl.textContent.trim().slice(0, 60);
-                    sendPulse('track_click', trackId, trackLabel);
-                }
+                if (!trackEl) return;
+                const trackId = (trackEl.getAttribute('data-orbis-track') || '').trim();
+                if (!trackId) return;
+                const trackLabel = (trackEl.getAttribute('data-orbis-label') || trackEl.textContent || '').trim().slice(0, 80);
+                sendPulse('track_click', trackId, trackLabel);
             });
         }
 
@@ -121,13 +152,15 @@ document.addEventListener('DOMContentLoaded', () => {
        2. GESTIONE NAVBAR ALLO SCROLL
        ========================================================================== */
     const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 40) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    }, { passive: true });
+    if (navbar) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }, { passive: true });
+    }
 
     /* ==========================================================================
        3. HAMBURGER MENU & MOBILE DRAWER
@@ -139,11 +172,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function toggleMobileMenu() {
         const isOpen = mobileDrawer.classList.toggle('open');
         hamburgerBtn.classList.toggle('active', isOpen);
-        hamburgerBtn.setAttribute('aria-expanded', isOpen);
+        hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
         document.body.classList.toggle('no-scroll', isOpen);
     }
 
     function closeMobileMenu() {
+        if (!mobileDrawer || !hamburgerBtn) return;
         mobileDrawer.classList.remove('open');
         hamburgerBtn.classList.remove('active');
         hamburgerBtn.setAttribute('aria-expanded', 'false');
@@ -167,16 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeButtons = document.querySelectorAll('.modal-close');
     const allModals = [modalMenu, modalPrenota];
 
-    function openModal(modal) {
-        closeAllModals();
-        closeMobileMenu();
-        if (modal) {
-            modal.classList.add('open');
-            modal.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('no-scroll');
-        }
-    }
-
     function closeAllModals() {
         allModals.forEach(m => {
             if (m) {
@@ -185,6 +209,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         document.body.classList.remove('no-scroll');
+    }
+
+    function openModal(modal) {
+        closeAllModals();
+        closeMobileMenu();
+        if (modal) {
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('no-scroll');
+        }
     }
 
     menuTriggers.forEach(btn => {
@@ -362,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCategory(catKey) {
         if (!tabsContainer) return;
         const categoryGroups = cartaMenuData[catKey] || [];
-        
+
         let html = '';
         categoryGroups.forEach(group => {
             html += `
@@ -396,7 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
             tabButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const targetCategory = btn.getAttribute('data-tab');
-            ORBIS_ANALYTICS.trackCustom(`carta-tab-${targetCategory}`, `Carta: Tab ${btn.textContent.trim()}`);
             renderCategory(targetCategory);
         });
     });
@@ -448,7 +481,7 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                URL.revokeObjectURL(downloadUrl);
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 10000);
 
                 downloadPdfBtn.innerHTML = '<span>✅</span> Carta Scaricata!';
                 setTimeout(() => {
@@ -466,75 +499,92 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
     const bookingConfirmation = document.getElementById('booking-confirmation');
     const dateInput = document.getElementById('book-date');
 
+    function getLocalTodayIso() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
     if (dateInput) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalTodayIso();
         dateInput.min = today;
         dateInput.value = today;
     }
 
     if (bookingForm && bookingConfirmation) {
+        const voucherEl = document.getElementById('conf-voucher-id');
+        const guestNameEl = document.getElementById('conf-guest-name');
+        const datetimeEl = document.getElementById('conf-datetime');
+        const guestsEl = document.getElementById('conf-guests');
+        const occasionEl = document.getElementById('conf-occasion');
+        const notesRowEl = document.getElementById('conf-notes-row');
+        const notesEl = document.getElementById('conf-notes');
+        const whatsappLinkEl = document.getElementById('btn-booking-whatsapp');
+        const resetBtn = document.getElementById('btn-reset-booking');
+
         bookingForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const date = document.getElementById('book-date').value;
-            const time = document.getElementById('book-time').value;
-            const guests = document.getElementById('book-guests').value;
-            const name = document.getElementById('book-name').value;
-            const phone = document.getElementById('book-phone').value;
-            const occasion = document.getElementById('book-occasion').value;
-            const notes = document.getElementById('book-notes').value || 'Nessuna nota specifica';
+            const date = document.getElementById('book-date').value.trim();
+            const time = document.getElementById('book-time').value.trim();
+            const guests = document.getElementById('book-guests').value.trim();
+            const name = document.getElementById('book-name').value.trim();
+            const phone = document.getElementById('book-phone').value.trim();
+            const occasion = document.getElementById('book-occasion').value.trim();
+            const rawNotes = document.getElementById('book-notes').value.trim();
+            const notes = rawNotes || 'Nessuna nota specifica';
 
             const voucherId = 'LUM-' + Math.floor(100000 + Math.random() * 900000);
 
-            const msgWhatsApp = `Gentile Lumina, vorrei confermare la prenotazione del tavolo:%0A` +
-                                `• Voucher: ${voucherId}%0A` +
-                                `• Ospite: ${name}%0A` +
-                                `• Telefono: ${phone}%0A` +
-                                `• Data: ${date} alle ore ${time}%0A` +
-                                `• Persone: ${guests}%0A` +
-                                `• Occasione: ${occasion}%0A` +
-                                `• Note / Allergie: ${notes}`;
+            ORBIS_ANALYTICS.trackCustom('conversion-prenota-tavolo', 'Conversione: Conferma Tavolo');
+
+            const plainWhatsAppText = [
+                'Gentile Lumina, vorrei confermare la prenotazione del tavolo:',
+                `• Voucher: ${voucherId}`,
+                `• Ospite: ${name}`,
+                `• Telefono: ${phone}`,
+                `• Data: ${date} alle ore ${time}`,
+                `• Persone: ${guests}`,
+                `• Occasione: ${occasion}`,
+                `• Note / Allergie: ${notes}`
+            ].join('\n');
+
+            if (voucherEl) voucherEl.textContent = `Voucher #${voucherId}`;
+            if (guestNameEl) guestNameEl.textContent = name;
+            if (datetimeEl) datetimeEl.textContent = `${date} • Ore ${time}`;
+            if (guestsEl) guestsEl.textContent = guests;
+            if (occasionEl) occasionEl.textContent = occasion;
+
+            if (notesRowEl && notesEl) {
+                if (rawNotes) {
+                    notesEl.textContent = rawNotes;
+                    notesRowEl.classList.remove('hidden');
+                } else {
+                    notesEl.textContent = '';
+                    notesRowEl.classList.add('hidden');
+                }
+            }
+
+            if (whatsappLinkEl) {
+                whatsappLinkEl.href = `https://wa.me/390612345678?text=${encodeURIComponent(plainWhatsAppText)}`;
+            }
 
             bookingForm.classList.add('hidden');
             bookingConfirmation.classList.remove('hidden');
-
-            bookingConfirmation.innerHTML = `
-                <div style="font-size: 3.5rem; margin-bottom: 10px;">✨</div>
-                <h3 style="color: var(--accent-gold); font-size: 1.8rem; margin-bottom: 8px;">Tavolo Riservato con Successo</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">La tua richiesta è stata registrata presso il nostro maître di sala.</p>
-
-                <div class="voucher-card">
-                    <h4>Voucher #${voucherId}</h4>
-                    <p><strong>Intestatario:</strong> ${name}</p>
-                    <p><strong>Data & Orario:</strong> ${date} &bull; Ore ${time}</p>
-                    <p><strong>Ospiti:</strong> ${guests}</p>
-                    <p><strong>Occasione:</strong> ${occasion}</p>
-                    ${notes !== 'Nessuna nota specifica' ? `<p><strong>Note:</strong> ${notes}</p>` : ''}
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
-                    <a href="https://wa.me/390612345678?text=${msgWhatsApp}" target="_blank" rel="noopener noreferrer" class="btn-primary" data-orbis-track="conversion-lumina-whatsapp" data-orbis-label="Conversione Lumina: Invio WhatsApp" style="background-color: #25D366; border-color: #25D366; color: white;">
-                        💬 Invia Dettagli su WhatsApp
-                    </a>
-                    <button id="btn-reset-booking" class="btn-ghost" style="padding: 10px;">
-                        Effettua un'altra prenotazione
-                    </button>
-                </div>
-            `;
-
-            const resetBtn = document.getElementById('btn-reset-booking');
-            if (resetBtn) {
-                resetBtn.addEventListener('click', () => {
-                    bookingForm.reset();
-                    if (dateInput) {
-                        const todayStr = new Date().toISOString().split('T')[0];
-                        dateInput.value = todayStr;
-                    }
-                    bookingConfirmation.classList.add('hidden');
-                    bookingForm.classList.remove('hidden');
-                });
-            }
         });
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                bookingForm.reset();
+                if (dateInput) {
+                    dateInput.value = getLocalTodayIso();
+                }
+                bookingConfirmation.classList.add('hidden');
+                bookingForm.classList.remove('hidden');
+            });
+        }
     }
 
     /* ==========================================================================
@@ -551,7 +601,7 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
             });
         }, {
             threshold: 0.15,
-            rootMargin: "0px 0px -50px 0px"
+            rootMargin: '0px 0px -50px 0px'
         });
 
         revealElements.forEach(el => revealObserver.observe(el));
