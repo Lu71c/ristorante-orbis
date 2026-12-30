@@ -25,9 +25,9 @@
             <ul>
                 <li><a href="#filosofia">Filosofia</a></li>
                 <li><a href="#menu">I Classici</a></li>
-                <li><a href="#" class="open-menu-trigger" data-orbis-page="la-carta" data-orbis-track="nav-la-carta" data-orbis-label="Header: La Carta">La Carta</a></li>
+                <li><a href="#" class="open-menu-trigger" data-orbis-track="nav-la-carta" data-orbis-label="Header: La Carta">La Carta</a></li>
                 <li><a href="#contatti">Dove Siamo</a></li>
-                <li><a href="#" class="btn-prenota open-booking-trigger" data-orbis-page="prenota-tavolo" data-orbis-track="cta-header-riserva" data-orbis-label="Header: Riserva">Riserva</a></li>
+                <li><a href="#" class="btn-prenota open-booking-trigger" data-orbis-track="cta-header-riserva" data-orbis-label="Header: Riserva">Riserva</a></li>
             </ul>
         </nav>
 
@@ -44,23 +44,23 @@
         <nav class="mobile-nav-links">
             <a href="#filosofia" class="mobile-link">Filosofia</a>
             <a href="#menu" class="mobile-link">I Nostri Classici</a>
-            <a href="#" class="mobile-link open-menu-trigger" data-orbis-page="la-carta" data-orbis-track="mobile-la-carta" data-orbis-label="Mobile: La Carta Completa">La Carta Completa</a>
+            <a href="#" class="mobile-link open-menu-trigger" data-orbis-track="mobile-la-carta" data-orbis-label="Mobile: La Carta Completa">La Carta Completa</a>
             <a href="#contatti" class="mobile-link">Dove Siamo</a>
-            <a href="#" class="btn-primary mobile-btn-prenota open-booking-trigger" data-orbis-page="prenota-tavolo" data-orbis-track="mobile-riserva-tavolo" data-orbis-label="Mobile: Riserva un Tavolo">Riserva un Tavolo</a>
+            <a href="#" class="btn-primary mobile-btn-prenota open-booking-trigger" data-orbis-track="mobile-riserva-tavolo" data-orbis-label="Mobile: Riserva un Tavolo">Riserva un Tavolo</a>
         </nav>
     </div>
 
     <!-- 2. HERO PRINCIPALE -->
     <!-- ORBIS-SECTION: hero | Hero & Copertina Principale -->
-    <section class="hero">
+    <section class="hero" data-orbis-section="hero">
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <!-- ORBIS-SUBTITLE --><span class="hero-subtitle">Alta Gastronomia Contemporanea</span><!-- /ORBIS-SUBTITLE -->
             <!-- ORBIS-TITLE --><h1>L'arte del Gusto.</h1><!-- /ORBIS-TITLE -->
             <!-- ORBIS-DESC --><p>Un viaggio sensoriale tra la memoria culinaria italiana e l'avanguardia tecnica. Scopri la purezza della materia prima nel cuore di Roma.</p><!-- /ORBIS-DESC -->
             <div class="hero-actions">
-                <a href="#" class="btn-primary open-booking-trigger" data-orbis-page="prenota-tavolo" data-orbis-track="cta-hero-riserva" data-orbis-label="Hero: Riserva un Tavolo">Riserva un Tavolo</a>
-                <a href="#" class="btn-ghost open-menu-trigger" data-orbis-page="la-carta" data-orbis-track="cta-hero-sfoglia-menu" data-orbis-label="Hero: Sfoglia il Menù">Sfoglia il Menù</a>
+                <a href="#" class="btn-primary open-booking-trigger" data-orbis-track="cta-hero-riserva" data-orbis-label="Hero: Riserva un Tavolo">Riserva un Tavolo</a>
+                <a href="#" class="btn-ghost open-menu-trigger" data-orbis-track="cta-hero-sfoglia-menu" data-orbis-label="Hero: Sfoglia il Menù">Sfoglia il Menù</a>
             </div>
         </div>
     </section>
@@ -68,7 +68,7 @@
 
     <!-- 3. FILOSOFIA -->
     <!-- ORBIS-SECTION: filosofia | Filosofia & Visione -->
-    <section id="filosofia" class="filosofia">
+    <section id="filosofia" class="filosofia" data-orbis-section="filosofia">
         <div class="filosofia-text reveal">
             <!-- ORBIS-SUBTITLE --><span class="section-tag">Visione &amp; Metodo</span><!-- /ORBIS-SUBTITLE -->
             <!-- ORBIS-TITLE --><h2>La nostra visione</h2><!-- /ORBIS-TITLE -->
@@ -89,7 +89,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="filosofia-image-container reveal">
             <!-- ORBIS-IMG --><img src="img/filosofia.webp" alt="La cucina a vista di Lumina" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
         </div>
@@ -99,7 +99,7 @@
     <!-- 4. I NOSTRI CLASSICI (ANTEPRIMA PIATTI) -->
     <section id="menu" class="menu">
         <!-- ORBIS-SECTION: menu-intro | I Nostri Classici - Intestazione -->
-        <div class="section-header reveal">
+        <div class="section-header reveal" data-orbis-section="menu-intro">
             <!-- ORBIS-SUBTITLE --><span class="section-tag">Creazioni Iconiche</span><!-- /ORBIS-SUBTITLE -->
             <!-- ORBIS-TITLE --><h2>I Nostri Classici</h2><!-- /ORBIS-TITLE -->
             <!-- ORBIS-DESC --><p>Tre manifesti culinari che definiscono l'identità gastronomica della cucina di Lumina.</p><!-- /ORBIS-DESC -->
@@ -109,7 +109,7 @@
         <div class="grid-menu">
             <!-- Piatto 1 -->
             <!-- ORBIS-SECTION: piatto-1 | Classico 1 - Tartare di Fassona -->
-            <article class="piatto-card reveal">
+            <article class="piatto-card reveal" data-orbis-section="piatto-1">
                 <div class="piatto-img-container">
                     <!-- ORBIS-IMG --><img src="img/piatto1.webp" alt="Tartare di Fassona" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
                 </div>
@@ -122,10 +122,10 @@
                 </div>
             </article>
             <!-- /ORBIS-SECTION: piatto-1 -->
-            
+
             <!-- Piatto 2 -->
             <!-- ORBIS-SECTION: piatto-2 | Classico 2 - Risotto Zafferano e Oro -->
-            <article class="piatto-card featured-dish reveal">
+            <article class="piatto-card featured-dish reveal" data-orbis-section="piatto-2">
                 <div class="dish-badge">Signature</div>
                 <div class="piatto-img-container">
                     <!-- ORBIS-IMG --><img src="img/piatto2.webp" alt="Risotto Zafferano e Oro" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
@@ -139,10 +139,10 @@
                 </div>
             </article>
             <!-- /ORBIS-SECTION: piatto-2 -->
-            
+
             <!-- Piatto 3 -->
             <!-- ORBIS-SECTION: piatto-3 | Classico 3 - Sfera di Cioccolato -->
-            <article class="piatto-card reveal">
+            <article class="piatto-card reveal" data-orbis-section="piatto-3">
                 <div class="piatto-img-container">
                     <!-- ORBIS-IMG --><img src="img/piatto3.webp" alt="Sfera di Cioccolato" loading="lazy" decoding="async"><!-- /ORBIS-IMG -->
                 </div>
@@ -159,23 +159,23 @@
 
         <!-- Call To Action per la Carta Completa -->
         <!-- ORBIS-SECTION: menu-cta | Banner Carta Completa -->
-        <div class="menu-cta-banner reveal">
+        <div class="menu-cta-banner reveal" data-orbis-section="menu-cta">
             <div class="menu-cta-text">
                 <!-- ORBIS-TITLE --><h3>Desideri esplorare l'intera proposta gastronomica?</h3><!-- /ORBIS-TITLE -->
                 <!-- ORBIS-DESC --><p>Scopri i percorsi degustazione a mano libera dello Chef e la selezione della cantina.</p><!-- /ORBIS-DESC -->
             </div>
-            <button class="btn-primary open-menu-trigger" data-orbis-page="la-carta" data-orbis-track="cta-banner-menu-completo" data-orbis-label="Banner: Consulta il Menù Completo">Consulta il Menù Completo</button>
+            <button type="button" class="btn-primary open-menu-trigger" data-orbis-track="cta-banner-menu-completo" data-orbis-label="Banner: Consulta il Menù Completo">Consulta il Menù Completo</button>
         </div>
         <!-- /ORBIS-SECTION: menu-cta -->
     </section>
 
     <!-- 5. CONTATTI, ORARI E MAPPA -->
     <!-- ORBIS-SECTION: contatti | Contatti, Orari & Sede -->
-    <section id="contatti" class="contatti">
+    <section id="contatti" class="contatti" data-orbis-section="contatti">
         <div class="contatti-info reveal">
             <!-- ORBIS-SUBTITLE --><span class="section-tag">Ospitalità &amp; Sede</span><!-- /ORBIS-SUBTITLE -->
             <!-- ORBIS-TITLE --><h2>Vieni a trovarci</h2><!-- /ORBIS-TITLE -->
-            
+
             <!-- ORBIS-DESC --><div class="info-block">
                 <h4>Indirizzo</h4>
                 <p>Piazza del Colosseo, 1, 00184 Roma (RM)</p>
@@ -186,7 +186,7 @@
                 <p>Telefono: <a href="tel:+390612345678" data-orbis-track="cta-telefono-lumina" data-orbis-label="Contatti: Telefono">+39 06 1234 5678</a></p>
                 <p>Email: <a href="mailto:info@luminacucina.it" data-orbis-track="cta-email-lumina" data-orbis-label="Contatti: Email">info@luminacucina.it</a></p>
             </div>
-            
+
             <div class="info-block">
                 <h4>Orari del Servizio</h4>
                 <p><strong>Mar - Sab:</strong> 19:30 - 23:30 (Cena)</p>
@@ -194,18 +194,18 @@
                 <p class="text-accent">Lunedì: Giorno di Chiusura</p>
             </div><!-- /ORBIS-DESC -->
 
-            <button class="btn-primary open-booking-trigger" style="margin-top: 15px;" data-orbis-page="prenota-tavolo" data-orbis-track="cta-contatti-riserva" data-orbis-label="Contatti: Riserva Tavolo Online">Riserva un Tavolo Online</button>
+            <button type="button" class="btn-primary open-booking-trigger" style="margin-top: 15px;" data-orbis-track="cta-contatti-riserva" data-orbis-label="Contatti: Riserva Tavolo Online">Riserva un Tavolo Online</button>
         </div>
-        
+
         <div class="map-container reveal">
-            <iframe 
-                src="https://maps.google.com/maps?q=Piazza%20del%20Colosseo%201,%20Roma&t=&z=16&ie=UTF8&iwloc=&output=embed" 
-                width="100%" 
-                height="100%" 
-                style="border:0;" 
-                allowfullscreen="" 
-                loading="lazy" 
-                referrerpolicy="no-referrer-when-downgrade" 
+            <iframe
+                src="https://maps.google.com/maps?q=Piazza%20del%20Colosseo%201,%20Roma&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="100%"
+                style="border:0;"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
                 title="Mappa Lumina Roma">
             </iframe>
         </div>
@@ -214,7 +214,7 @@
 
     <!-- 6. FOOTER -->
     <!-- ORBIS-SECTION: footer | Footer & Note Legali -->
-    <footer>
+    <footer data-orbis-section="footer">
         <div class="footer-content">
             <!-- ORBIS-TITLE --><a href="#" class="logo footer-logo">Lumi<span>na</span></a><!-- /ORBIS-TITLE -->
             <!-- ORBIS-DESC --><p>© 2026 Lumina Ristorante. Tutti i diritti riservati. P.IVA 12345678901</p><!-- /ORBIS-DESC -->
@@ -228,35 +228,35 @@
          ====================================================================== -->
     <div id="modal-menu" class="modal-backdrop" aria-hidden="true">
         <div class="modal-box modal-box-large">
-            <button class="modal-close" aria-label="Chiudi menù">&times;</button>
-            
+            <button type="button" class="modal-close" aria-label="Chiudi menù">&times;</button>
+
             <div class="modal-header">
                 <span class="section-tag">Proposta Enogastronomica</span>
                 <h2>La Carta di Lumina</h2>
                 <p>Ingredienti di stagione, creatività contemporanea e rispetto della tradizione.</p>
             </div>
 
-            <!-- Tab di Navigazione delle Portate -->
+            <!-- Tab di Navigazione delle Portate (Tracciate nativamente in Console) -->
             <div class="menu-tabs">
-                <button class="tab-btn active" data-tab="degustazione">Degustazione</button>
-                <button class="tab-btn" data-tab="antipasti">Antipasti</button>
-                <button class="tab-btn" data-tab="primi">Primi</button>
-                <button class="tab-btn" data-tab="secondi">Secondi</button>
-                <button class="tab-btn" data-tab="dessert">Dessert</button>
-                <button class="tab-btn" data-tab="cantina">Cantina</button>
+                <button type="button" class="tab-btn active" data-tab="degustazione" data-orbis-track="carta-tab-degustazione" data-orbis-label="Carta: Tab Degustazione">Degustazione</button>
+                <button type="button" class="tab-btn" data-tab="antipasti" data-orbis-track="carta-tab-antipasti" data-orbis-label="Carta: Tab Antipasti">Antipasti</button>
+                <button type="button" class="tab-btn" data-tab="primi" data-orbis-track="carta-tab-primi" data-orbis-label="Carta: Tab Primi">Primi</button>
+                <button type="button" class="tab-btn" data-tab="secondi" data-orbis-track="carta-tab-secondi" data-orbis-label="Carta: Tab Secondi">Secondi</button>
+                <button type="button" class="tab-btn" data-tab="dessert" data-orbis-track="carta-tab-dessert" data-orbis-label="Carta: Tab Dessert">Dessert</button>
+                <button type="button" class="tab-btn" data-tab="cantina" data-orbis-track="carta-tab-cantina" data-orbis-label="Carta: Tab Cantina">Cantina</button>
             </div>
 
             <!-- Corpo Dinamico del Menù -->
             <div class="menu-tabs-content" id="menu-tabs-content">
-                <!-- I piatti e le descrizioni vengono iniettati o filtrati da JS -->
+                <!-- I piatti e le descrizioni vengono renderizzati da JS -->
             </div>
 
             <!-- Footer Modale con Azione PDF -->
             <div class="modal-footer-actions">
-                <button id="btn-download-pdf" class="btn-ghost" data-orbis-track="cta-download-carta-pdf" data-orbis-label="Carta: Download PDF">
+                <button type="button" id="btn-download-pdf" class="btn-ghost" data-orbis-track="cta-download-carta-pdf" data-orbis-label="Carta: Download PDF">
                     <span>📄</span> Scarica la Carta Ufficiale (PDF)
                 </button>
-                <button class="btn-primary open-booking-trigger" data-orbis-page="prenota-tavolo" data-orbis-track="cta-carta-riserva" data-orbis-label="Carta: Riserva per questo Menù">Riserva per questo Menù</button>
+                <button type="button" class="btn-primary open-booking-trigger" data-orbis-track="cta-carta-riserva" data-orbis-label="Carta: Riserva per questo Menù">Riserva per questo Menù</button>
             </div>
         </div>
     </div>
@@ -266,8 +266,8 @@
          ====================================================================== -->
     <div id="modal-prenota" class="modal-backdrop" aria-hidden="true">
         <div class="modal-box">
-            <button class="modal-close" aria-label="Chiudi prenotazione">&times;</button>
-            
+            <button type="button" class="modal-close" aria-label="Chiudi prenotazione">&times;</button>
+
             <div class="modal-header">
                 <span class="section-tag">Prenotazione Istantanea</span>
                 <h2>Riserva il tuo Tavolo</h2>
@@ -339,11 +339,32 @@
                     <textarea id="book-notes" rows="2" placeholder="Es. Senza glutine, preferenza tavolo panoramico..."></textarea>
                 </div>
 
-                <button type="submit" class="btn-primary btn-submit-booking" data-orbis-track="conversion-prenota-tavolo" data-orbis-label="Conversione: Conferma Tavolo">Conferma Prenotazione</button>
+                <button type="submit" class="btn-primary btn-submit-booking">Conferma Prenotazione</button>
             </form>
 
+            <!-- Riepilogo Prenotazione & Conversione WhatsApp -->
             <div id="booking-confirmation" class="booking-confirmation hidden">
-                <!-- Mostrato via JS dopo l'invio con ID Voucher e link WhatsApp -->
+                <div style="font-size: 3.5rem; margin-bottom: 10px;">✨</div>
+                <h3 style="color: var(--accent-gold); font-size: 1.8rem; margin-bottom: 8px;">Tavolo Riservato con Successo</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">La tua richiesta è stata registrata presso il nostro maître di sala.</p>
+
+                <div class="voucher-card">
+                    <h4 id="conf-voucher-id">Voucher #LUM-000000</h4>
+                    <p><strong>Intestatario:</strong> <span id="conf-guest-name"></span></p>
+                    <p><strong>Data &amp; Orario:</strong> <span id="conf-datetime"></span></p>
+                    <p><strong>Ospiti:</strong> <span id="conf-guests"></span></p>
+                    <p><strong>Occasione:</strong> <span id="conf-occasion"></span></p>
+                    <p id="conf-notes-row" class="hidden"><strong>Note:</strong> <span id="conf-notes"></span></p>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+                    <a id="btn-booking-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" data-orbis-track="conversion-lumina-whatsapp" data-orbis-label="Conversione Lumina: Invio WhatsApp" style="background-color: #25D366; border-color: #25D366; color: white;">
+                        💬 Invia Dettagli su WhatsApp
+                    </a>
+                    <button type="button" id="btn-reset-booking" class="btn-ghost" style="padding: 10px;">
+                        Effettua un'altra prenotazione
+                    </button>
+                </div>
             </div>
         </div>
     </div>
