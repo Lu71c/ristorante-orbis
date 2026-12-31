@@ -34,6 +34,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function sendPulse(eventType, targetId, label = '') {
             if (!SITE_ID || !targetId) return;
+            const params = new URLSearchParams({
+                site_id: SITE_ID,
+                event_type: eventType,
+                target_id: targetId
+            });
+            if (label) params.set('label', label);
+
+            const url = `${ENDPOINT}?${params.toString()}`;
             const payload = JSON.stringify({
                 site_id: SITE_ID,
                 event_type: eventType,
@@ -42,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             try {
-                fetch(ENDPOINT, {
+                fetch(url, {
                     method: 'POST',
                     mode: 'cors',
                     keepalive: true,
@@ -51,22 +59,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 }).catch(() => {
                     if (navigator.sendBeacon) {
                         try {
-                            navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+                            navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
                         } catch (_) {}
                     }
                 });
             } catch (_) {
                 if (navigator.sendBeacon) {
                     try {
-                        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+                        navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
                     } catch (_) {}
                 }
             }
         }
 
         function trackPageView() {
-            const lastSeg = (window.location.pathname.split('/').pop() || '').trim();
-            const cleanPage = lastSeg.toLowerCase().endsWith('.html') ? lastSeg : 'index.html';
+            const lastSeg = (window.location.pathname.split('/').filter(Boolean).pop() || '').trim();
+            const cleanPage = /\.html?$/i.test(lastSeg) ? lastSeg : 'index.html';
             const dedupKey = `orbis_pv_${SITE_ID}_${cleanPage}`;
             if (hasSessionFlag(dedupKey)) return;
             setSessionFlag(dedupKey);
@@ -76,19 +84,26 @@ document.addEventListener('DOMContentLoaded', () => {
         function observeScrollSections() {
             const explicitSections = Array.from(document.querySelectorAll('[data-orbis-section]'));
             const fallbackSections = Array.from(document.querySelectorAll('section[id]')).filter(
-                sec => !sec.hasAttribute('data-orbis-section') && !sec.querySelector('[data-orbis-section]')
+                (sec) => !sec.hasAttribute('data-orbis-section') && !sec.querySelector('[data-orbis-section]')
             );
             const sections = [...explicitSections, ...fallbackSections];
             if (!sections.length || !('IntersectionObserver' in window)) return;
 
             const activeTimers = new Map();
             const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
+                const viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
+
+                entries.forEach((entry) => {
                     const secId = (entry.target.getAttribute('data-orbis-section') || entry.target.id || '').trim();
                     if (!secId) return;
                     const secKey = `orbis_sec_${SITE_ID}_${secId}`;
 
-                    if (entry.isIntersecting) {
+                    const isMeaningfullyVisible = entry.isIntersecting && (
+                        entry.intersectionRatio >= 0.35 ||
+                        (entry.intersectionRect && entry.intersectionRect.height >= viewportH * 0.45)
+                    );
+
+                    if (isMeaningfullyVisible) {
                         if (hasSessionFlag(secKey) || activeTimers.has(secId)) return;
                         const timerId = setTimeout(() => {
                             activeTimers.delete(secId);
@@ -102,9 +117,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         activeTimers.delete(secId);
                     }
                 });
-            }, { threshold: 0.35 });
+            }, { threshold: [0.15, 0.35] });
 
-            sections.forEach(sec => observer.observe(sec));
+            sections.forEach((sec) => observer.observe(sec));
         }
 
         function bindClickTracking() {
@@ -135,17 +150,17 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ==========================================================================
        1. PRECARICAMENTO SILENZIOSO IMMAGINI IN RAM
        ========================================================================== */
-    const immaginiPreload = [
-        'img/sfondo-hero.webp',
-        'img/filosofia.webp',
-        'img/piatto1.webp',
-        'img/piatto2.webp',
-        'img/piatto3.webp'
+    const preloadAssetNames = [
+        'sfondo-hero',
+        'filosofia',
+        'piatto1',
+        'piatto2',
+        'piatto3'
     ];
 
-    immaginiPreload.forEach(src => {
+    preloadAssetNames.forEach((name) => {
         const img = new Image();
-        img.src = src;
+        img.src = `img/${name}.webp`;
     });
 
     /* ==========================================================================
@@ -154,46 +169,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     if (navbar) {
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 40) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
+            navbar.classList.toggle('scrolled', window.scrollY > 40);
         }, { passive: true });
     }
 
     /* ==========================================================================
-       3. HAMBURGER MENU & MOBILE DRAWER
+       3. HAMBURGER MENU, MOBILE DRAWER & MODALI (Menu & Prenotazione)
        ========================================================================== */
     const hamburgerBtn = document.getElementById('hamburger-btn');
     const mobileDrawer = document.getElementById('mobile-drawer');
     const mobileLinks = document.querySelectorAll('.mobile-link');
 
-    function toggleMobileMenu() {
-        const isOpen = mobileDrawer.classList.toggle('open');
-        hamburgerBtn.classList.toggle('active', isOpen);
-        hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
-        document.body.classList.toggle('no-scroll', isOpen);
-    }
-
-    function closeMobileMenu() {
-        if (!mobileDrawer || !hamburgerBtn) return;
-        mobileDrawer.classList.remove('open');
-        hamburgerBtn.classList.remove('active');
-        hamburgerBtn.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('no-scroll');
-    }
-
-    if (hamburgerBtn && mobileDrawer) {
-        hamburgerBtn.addEventListener('click', toggleMobileMenu);
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', closeMobileMenu);
-        });
-    }
-
-    /* ==========================================================================
-       4. GESTIONE FINESTRE MODALI (Menu & Prenotazione)
-       ========================================================================== */
     const modalMenu = document.getElementById('modal-menu');
     const modalPrenota = document.getElementById('modal-prenota');
     const menuTriggers = document.querySelectorAll('.open-menu-trigger');
@@ -201,14 +187,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeButtons = document.querySelectorAll('.modal-close');
     const allModals = [modalMenu, modalPrenota];
 
+    function syncBodyScrollLock() {
+        const drawerOpen = Boolean(mobileDrawer && mobileDrawer.classList.contains('open'));
+        const modalOpen = allModals.some((m) => m && m.classList.contains('open'));
+        document.body.classList.toggle('no-scroll', drawerOpen || modalOpen);
+    }
+
+    function toggleMobileMenu() {
+        if (!mobileDrawer || !hamburgerBtn) return;
+        const isOpen = mobileDrawer.classList.toggle('open');
+        hamburgerBtn.classList.toggle('active', isOpen);
+        hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+        syncBodyScrollLock();
+    }
+
+    function closeMobileMenu() {
+        if (!mobileDrawer || !hamburgerBtn) return;
+        mobileDrawer.classList.remove('open');
+        hamburgerBtn.classList.remove('active');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        syncBodyScrollLock();
+    }
+
+    if (hamburgerBtn && mobileDrawer) {
+        hamburgerBtn.addEventListener('click', toggleMobileMenu);
+        mobileLinks.forEach((link) => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+    }
+
     function closeAllModals() {
-        allModals.forEach(m => {
+        allModals.forEach((m) => {
             if (m) {
                 m.classList.remove('open');
                 m.setAttribute('aria-hidden', 'true');
             }
         });
-        document.body.classList.remove('no-scroll');
+        syncBodyScrollLock();
     }
 
     function openModal(modal) {
@@ -217,29 +232,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modal) {
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('no-scroll');
+            syncBodyScrollLock();
         }
     }
 
-    menuTriggers.forEach(btn => {
+    menuTriggers.forEach((btn) => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             openModal(modalMenu);
         });
     });
 
-    bookingTriggers.forEach(btn => {
+    bookingTriggers.forEach((btn) => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             openModal(modalPrenota);
         });
     });
 
-    closeButtons.forEach(btn => {
+    closeButtons.forEach((btn) => {
         btn.addEventListener('click', closeAllModals);
     });
 
-    allModals.forEach(modal => {
+    allModals.forEach((modal) => {
         if (!modal) return;
         modal.addEventListener('click', (e) => {
             if (e.target === modal) closeAllModals();
@@ -247,11 +262,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllModals();
+        if (e.key === 'Escape') {
+            closeAllModals();
+            closeMobileMenu();
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768 && mobileDrawer && mobileDrawer.classList.contains('open')) {
+            closeMobileMenu();
+        }
     });
 
     /* ==========================================================================
-       5. DATABASE E RENDERIZZAZIONE DELLA CARTA (TAB A SCHEDE)
+       4. DATABASE E RENDERIZZAZIONE DELLA CARTA (TAB A SCHEDE)
        ========================================================================== */
     const cartaMenuData = {
         degustazione: [
@@ -398,13 +422,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const categoryGroups = cartaMenuData[catKey] || [];
 
         let html = '';
-        categoryGroups.forEach(group => {
+        categoryGroups.forEach((group) => {
             html += `
                 <div class="menu-course-category">
                     <h4>${group.categoria}</h4>
                     <div>
             `;
-            group.voci.forEach(item => {
+            group.voci.forEach((item) => {
                 html += `
                     <div class="menu-item-row">
                         <div style="flex: 1;">
@@ -425,20 +449,19 @@ document.addEventListener('DOMContentLoaded', () => {
         tabsContainer.innerHTML = html;
     }
 
-    tabButtons.forEach(btn => {
+    tabButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            tabButtons.forEach(b => b.classList.remove('active'));
+            tabButtons.forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             const targetCategory = btn.getAttribute('data-tab');
             renderCategory(targetCategory);
         });
     });
 
-    // Renderizzazione iniziale
     renderCategory('degustazione');
 
     /* ==========================================================================
-       6. SIMULATORE DOWNLOAD CARTA UFFICIALE (PDF)
+       5. SIMULATORE DOWNLOAD CARTA UFFICIALE (PDF)
        ========================================================================== */
     const downloadPdfBtn = document.getElementById('btn-download-pdf');
     if (downloadPdfBtn) {
@@ -493,7 +516,7 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
     }
 
     /* ==========================================================================
-       7. GESTIONE FORM PRENOTAZIONE TAVOLO SMART & WHATSAPP
+       6. GESTIONE FORM PRENOTAZIONE TAVOLO SMART & WHATSAPP
        ========================================================================== */
     const bookingForm = document.getElementById('booking-form');
     const bookingConfirmation = document.getElementById('booking-confirmation');
@@ -588,12 +611,12 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
     }
 
     /* ==========================================================================
-       8. ANIMAZIONI DI ENTRATA ALLO SCROLL (REVEAL)
+       7. ANIMAZIONI DI ENTRATA ALLO SCROLL (REVEAL)
        ========================================================================== */
     const revealElements = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && revealElements.length > 0) {
         const revealObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
+            entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('active');
                     observer.unobserve(entry.target);
@@ -604,9 +627,9 @@ Tutti i prezzi sono espressi in Euro, IVA inclusa.
             rootMargin: '0px 0px -50px 0px'
         });
 
-        revealElements.forEach(el => revealObserver.observe(el));
+        revealElements.forEach((el) => revealObserver.observe(el));
     } else {
-        revealElements.forEach(el => el.classList.add('active'));
+        revealElements.forEach((el) => el.classList.add('active'));
     }
 
 });
